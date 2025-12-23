@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אתגר האטום והטבלה המחזורית</title>
+
+<style>
+:root {
+    --primary-blue:#0056b3;
+    --light-blue:#e3f2fd;
+    --white:#fff;
+    --gold:#ffd700;
+    --green:#28a745;
+    --red:#dc3545;
+}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:var(--light-blue);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    margin:0;
+}
+
+.container{
+    background:white;
+    width:90%;
+    max-width:800px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+    overflow:hidden;
+    position:relative;
+}
+
+header{
+    background:var(--primary-blue);
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-weight:bold;
+}
+
+.stats{
+    display:flex;
+    justify-content:space-around;
+    background:#f1f1f1;
+    padding:10px;
+    font-weight:bold;
+}
+
+section{padding:25px;text-align:center;}
+
+.answer-btn{
+    display:block;
+    width:100%;
+    margin:10px 0;
+    padding:15px;
+    border-radius:12px;
+    border:2px solid var(--primary-blue);
+    background:var(--light-blue);
+    font-size:1.1rem;
+    cursor:pointer;
+}
+
+.answer-btn.correct{background:var(--green);color:white;}
+.answer-btn.wrong{background:var(--red);color:white;}
+
+.btn{
+    background:var(--primary-blue);
+    color:white;
+    border:none;
+    padding:15px 35px;
+    border-radius:30px;
+    font-size:1.1rem;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <div>מדעים – כיתה ח׳</div>
+    <div id="student-header"></div>
+</header>
+
+<div class="stats">
+    ⭐ <span id="stars">0</span>
+    | ניקוד: <span id="score">0</span>
+    | שאלה: <span id="counter">1/20</span>
+</div>
+
+<!-- מסך פתיחה -->
+<section id="start">
+<h1>אתגר האטום והטבלה המחזורית</h1>
+<p>הזינו שם והתחילו לשחק 🎮</p>
+
+<input id="student-name" placeholder="שם התלמיד"
+style="padding:10px;font-size:1.1rem;border-radius:10px;width:70%;">
+
+<br>
+<button class="btn" onclick="startGame()">התחל משחק</button>
+</section>
+
+<!-- אזור משחק -->
+<section id="game" class="hidden">
+<h2 id="question"></h2>
+<div id="answers"></div>
+<p id="feedback"></p>
+<button class="btn hidden" id="nextBtn" onclick="nextQuestion()">שאלה הבאה</button>
+</section>
+
+<!-- מסך סיום -->
+<section id="end" class="hidden">
+<h1>כל הכבוד <span id="end-name"></span> 🎉</h1>
+<h2>ציון סופי: <span id="final-score"></span>/100</h2>
+<h3>כוכבים: ⭐ <span id="final-stars"></span></h3>
+<button class="btn" onclick="location.reload()">שחק שוב</button>
+</section>
+
+</div>
+
+<script>
+const questions=[
+{q:"איזה מהבאים הוא יסוד?",a:["אלומיניום","מים","אוויר","CO"],c:0},
+{q:"פרוטון הוא בעל מטען:",a:["חיובי","שלילי","ניטרלי","משתנה"],c:0},
+{q:"היכן נמצאת רוב מסת האטום?",a:["בגרעין","באלקטרונים","בשווה","במעטפת"],c:0},
+{q:"מהו הסימול הנכון לברום?",a:["Br","BR","br","bR"],c:0},
+{q:"מה מאפיין מתכות?",a:["מוליכות","שבירות","גז","שקיפות"],c:0},
+{q:"מספר אטומי מייצג:",a:["פרוטונים","נייטרונים","אלקטרונים","אטומים"],c:0},
+{q:"H2O הוא:",a:["תרכובת","יסוד","תערובת","אטום"],c:0},
+{q:"אלקטרון הוא בעל מטען:",a:["שלילי","חיובי","ניטרלי","כפול"],c:0},
+{q:"אטום ניטרלי:",a:["פרוטונים=אלקטרונים","אין מטען","רק נייטרונים","משתנה"],c:0},
+{q:"הלוגנים הם:",a:["F,Cl,Br,I","Au,Ag,Cu","He,Ne","Fe,O"],c:0},
+];
+
+let i=0,score=0,stars=0,name="";
+
+function startGame(){
+name=document.getElementById("student-name").value.trim();
+if(!name){alert("יש להזין שם תלמיד");return;}
+document.getElementById("student-header").innerText="👩‍🎓 "+name;
+document.getElementById("start").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+showQuestion();
+}
+
+function showQuestion(){
+document.getElementById("counter").innerText=`${i+1}/20`;
+const q=questions[i];
+document.getElementById("question").innerText=q.q;
+const ans=document.getElementById("answers");
+ans.innerHTML="";
+q.a.forEach((t,idx)=>{
+const b=document.createElement("button");
+b.className="answer-btn";
+b.innerText=t;
+b.onclick=()=>check(idx);
+ans.appendChild(b);
+});
+}
+
+function check(idx){
+const q=questions[i];
+const btns=document.querySelectorAll(".answer-btn");
+btns.forEach(b=>b.disabled=true);
+if(idx===q.c){
+btns[idx].classList.add("correct");
+score+=5;stars+=2;
+document.getElementById("feedback").innerText="כל הכבוד!";
+}else{
+btns[idx].classList.add("wrong");
+btns[q.c].classList.add("correct");
+document.getElementById("feedback").innerText="טעות";
+}
+document.getElementById("score").innerText=score;
+document.getElementById("stars").innerText=stars;
+document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion(){
+i++;
+document.getElementById("nextBtn").classList.add("hidden");
+document.getElementById("feedback").innerText="";
+if(i<questions.length){showQuestion();}
+else endGame();
+}
+
+function endGame(){
+document.getElementById("game").classList.add("hidden");
+document.getElementById("end").classList.remove("hidden");
+document.getElementById("end-name").innerText=name;
+document.getElementById("final-score").innerText=score;
+document.getElementById("final-stars").innerText=stars;
+}
+</script>
+
+</body>
+</html>
